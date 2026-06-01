@@ -1,0 +1,145 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Node {
+    char name[50];
+    long long phone;
+    struct Node *left, *right;
+};
+
+// Create Node
+struct Node* createNode(char name[], long long phone) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    strcpy(newNode->name, name);
+    newNode->phone = phone;
+    newNode->left = newNode->right = NULL;
+    return newNode;
+}
+
+// Insert into BST
+struct Node* insert(struct Node* root, char name[], long long phone) {
+    if (root == NULL)
+        return createNode(name, phone);
+
+    if (strcmp(name, root->name) < 0)
+        root->left = insert(root->left, name, phone);
+    else if (strcmp(name, root->name) > 0)
+        root->right = insert(root->right, name, phone);
+
+    return root;
+}
+
+// Inorder Traversal (Display)
+void display(struct Node* root) {
+    if (root != NULL) {
+        display(root->left);
+        printf("Name: %s | Phone: %lld\n", root->name, root->phone);
+        display(root->right);
+    }
+}
+
+// Search Contact
+void search(struct Node* root, char name[]) {
+    if (root == NULL) {
+        printf("Contact not found!\n");
+        return;
+    }
+
+    int cmp = strcmp(name, root->name);
+
+    if (cmp == 0)
+        printf("Found → Name: %s | Phone: %lld\n", root->name, root->phone);
+    else if (cmp < 0)
+        search(root->left, name);
+    else
+        search(root->right, name);
+}
+
+// Find Minimum Node
+struct Node* findMin(struct Node* root) {
+    while (root->left != NULL)
+        root = root->left;
+    return root;
+}
+
+// Delete Contact
+struct Node* delete(struct Node* root, char name[]) {
+    if (root == NULL) return root;
+
+    int cmp = strcmp(name, root->name);
+
+    if (cmp < 0)
+        root->left = delete(root->left, name);
+    else if (cmp > 0)
+        root->right = delete(root->right, name);
+    else {
+        // Node found
+        if (root->left == NULL) {
+            struct Node* temp = root->right;
+            free(root);
+            return temp;
+        }
+        else if (root->right == NULL) {
+            struct Node* temp = root->left;
+            free(root);
+            return temp;
+        }
+
+        struct Node* temp = findMin(root->right);
+        strcpy(root->name, temp->name);
+        root->phone = temp->phone;
+        root->right = delete(root->right, temp->name);
+    }
+    return root;
+}
+
+// Main
+int main() {
+    struct Node* root = NULL;
+    int choice;
+    char name[50];
+    long long phone;
+
+    while (1) {
+        printf("\n--- CONTACT MANAGEMENT SYSTEM ---\n");
+        printf("1. Add Contact\n2. Display Contacts\n3. Search Contact\n4. Delete Contact\n5. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("Enter name: ");
+                scanf(" %[^\n]", name);
+                printf("Enter phone: ");
+                scanf("%lld", &phone);
+                root = insert(root, name, phone);
+                printf("Contact added!\n");
+                break;
+
+            case 2:
+                printf("\nContacts List:\n");
+                display(root);
+                break;
+
+            case 3:
+                printf("Enter name to search: ");
+                scanf(" %[^\n]", name);
+                search(root, name);
+                break;
+
+            case 4:
+                printf("Enter name to delete: ");
+                scanf(" %[^\n]", name);
+                root = delete(root, name);
+                printf("Contact deleted!\n");
+                break;
+
+            case 5:
+                exit(0);
+
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
